@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Sistem Penilaian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Icons & Fonts -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #059669;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 font-sans text-gray-800">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Mobile Backdrop -->
+        <div id="mobile-backdrop" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden" onclick="toggleSidebar()">
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="w-72 bg-emerald-950 text-white flex flex-col shadow-2xl fixed md:relative z-40 md:z-20 h-full transition-transform duration-300 -translate-x-full md:translate-x-0">
+            <div class="p-6 flex items-center gap-4 border-b border-white/10 bg-emerald-900">
+                <img src="logo.png" alt="Logo" class="w-12 h-12 bg-white rounded-full p-1 shadow-lg">
+                <div>
+                    <h1 class="text-xl font-bold font-serif leading-none tracking-wide text-white">ADMIN</h1>
+                    <p class="text-[10px] text-emerald-200 uppercase tracking-widest mt-1">Al-Khuzain Lonsere</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <a href="#" onclick="showSection('lomba')" id="nav-kelola"
+                    class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 hover:bg-white/10 hover:translate-x-1 group text-emerald-50">
+                    <i class="fas fa-trophy w-5 text-emerald-200 group-hover:text-white transition-colors"></i>
+                    Manajemen Lomba
+                </a>
+                <button onclick="showSection('monitoring')" id="nav-monitoring"
+                    class="flex items-center gap-3 px-4 py-3 w-full text-left text-sm font-medium rounded-lg transition-all duration-200 hover:bg-white/10 hover:translate-x-1 group text-emerald-50">
+                    <i class="fas fa-chart-line w-5 text-emerald-200 group-hover:text-white transition-colors"></i>
+                    Monitoring Nilai
+                </button>
+                <button onclick="showSection('arsip')" id="nav-arsip"
+                    class="flex items-center gap-3 px-4 py-3 w-full text-left text-sm font-medium rounded-lg transition-all duration-200 hover:bg-white/10 hover:translate-x-1 group text-emerald-50">
+                    <i class="fas fa-archive w-5 text-emerald-200 group-hover:text-white transition-colors"></i> Arsip
+                    Lomba
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-white/10 bg-black/20">
+                <button id="btn-logout"
+                    class="flex items-center w-full px-4 py-3 text-left text-sm font-medium rounded-lg text-red-400 hover:bg-red-900/20 hover:text-red-300 transition-all duration-200 group">
+                    <i class="fas fa-sign-out-alt w-6 group-hover:scale-110 transition-transform"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-transparent">
+            <!-- Header -->
+            <header class="bg-white/90 backdrop-blur-sm shadow-sm p-4 sticky top-0 z-30">
+                <div class="flex justify-between items-center max-w-7xl mx-auto">
+                    <div class="flex items-center gap-4">
+                        <button onclick="toggleSidebar()" class="md:hidden text-gray-600 hover:text-emerald-600 p-2">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <h2 class="text-lg md:text-xl font-bold text-gray-800 flex items-center gap-2">
+                            <i class="fas fa-university text-emerald-600"></i>
+                            <span class="hidden sm:inline">Yayasan Pendidikan Islam Al-Khuzain Lonsere</span>
+                            <span class="sm:hidden">Al-Khuzain</span>
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-gray-600 hidden md:inline"><i class="fas fa-map-marker-alt mr-1"></i>
+                            Tlamabah Karang Penang Sampang</span>
+                        <div class="h-8 w-px bg-gray-300"></div>
+                        <button id="btn-logout-admin"
+                            class="text-red-500 hover:text-red-700 font-medium transition flex items-center gap-2">
+                            <i class="fas fa-sign-out-alt"></i> Keluar
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto animate__animated animate__fadeIn">
+
+                <!-- Section: Manajemen Lomba -->
+                <section id="section-lomba" class="space-y-4 md:space-y-6">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <h2 class="text-xl md:text-2xl font-bold">Manajemen Lomba</h2>
+                        <button onclick="openModal('modal-tambah-lomba')"
+                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 shadow transition w-full sm:w-auto">
+                            <i class="fas fa-plus mr-2"></i> Tambah Lomba
+                        </button>
+                    </div>
+
+                    <!-- List Lomba -->
+                    <div id="list-lomba" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                        <!-- Card Lomba akan di-render di sini oleh JS -->
+                        <div class="animate-pulse bg-white p-6 rounded-xl shadow-sm h-40">Loading...</div>
+                    </div>
+                </section>
+
+                <!-- Section: Monitoring -->
+                <section id="section-monitoring" class="hidden space-y-4 md:space-y-6">
+                    <h2 class="text-xl md:text-2xl font-bold">Monitoring & Live Score</h2>
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700">Pilih Lomba untuk Dilihat</label>
+                            <select id="select-monitoring-lomba"
+                                class="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md">
+                                <option>-- Pilih Lomba --</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Peringkat</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Nama Peserta</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Total Nilai</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Jumlah Vote</th>
+                                        <th
+                                            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                            Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-monitoring" class="bg-white divide-y divide-gray-200">
+                                    <!-- Rows akan di-generate via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Arsip -->
+                <section id="section-arsip" class="hidden space-y-4 md:space-y-6">
+                    <h2 class="text-xl md:text-2xl font-bold">Arsip Lomba</h2>
+                    <p class="text-gray-600">Riwayat lomba yang telah selesai.</p>
+                    <div id="list-arsip" class="space-y-4">
+                        <!-- List Arsip -->
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Tambah Lomba -->
+    <div id="modal-tambah-lomba"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div
+            class="relative top-4 md:top-20 mx-auto p-4 md:p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white mx-4">
+            <div class="mt-3">
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Buat Lomba Baru</h3>
+                <form id="form-create-lomba" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Nama Lomba</label>
+                        <input type="text" id="input-nama-lomba" required
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
+                        <textarea id="input-deskripsi-lomba" rows="3"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Kriteria Penilaian</label>
+                        <div id="container-kriteria" class="space-y-2">
+                            <div class="flex gap-2">
+                                <input type="text" placeholder="Nama Kriteria (mis: Vokal)"
+                                    class="flex-1 border border-gray-300 rounded-md py-1 px-3" required>
+                                <input type="number" placeholder="Bobot % (opsional)"
+                                    class="w-24 border border-gray-300 rounded-md py-1 px-3">
+                                <button type="button" class="text-red-500 px-2"
+                                    onclick="this.parentElement.remove()">Hapus</button>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-add-kriteria"
+                            class="mt-2 text-sm text-blue-600 hover:text-blue-800">+ Tambah Kriteria Lain</button>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Daftar Peserta</label>
+                        <textarea id="input-peserta-lomba" rows="3"
+                            placeholder="Masukkan nama peserta, pisahkan dengan koma (Contoh: Budi, Siti, Andi)"
+                            class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500"></textarea>
+                        <p class="text-xs text-gray-500 mt-1">*Pisahkan nama dengan koma. Jika kosong, Juri bisa input
+                            manual.</p>
+                    </div>
+
+                    <div class="flex justify-end gap-2 mt-4">
+                        <button type="button" onclick="closeModal('modal-tambah-lomba')"
+                            class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300">Batal</button>
+                        <button type="submit"
+                            class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Simpan Lomba</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Generate Token -->
+    <div id="modal-generate-token"
+        class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+        <div
+            class="relative top-20 md:top-40 mx-auto p-4 md:p-5 border w-full max-w-sm shadow-lg rounded-md bg-white mx-4">
+            <h3 class="text-lg font-bold mb-4">Buat Token Juri</h3>
+            <p class="mb-4 text-sm text-gray-600">Pilih kriteria yang akan dinilai oleh juri ini:</p>
+            <form id="form-generate-token" class="space-y-4">
+                <input type="hidden" id="token-lomba-id">
+                <select id="select-token-kriteria" class="block w-full border-gray-300 rounded-md shadow-sm p-2 border">
+                    <!-- Options populated via JS -->
+                </select>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-generate-token')"
+                        class="bg-gray-200 px-4 py-2 rounded">Batal</button>
+                    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Generate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('mobile-backdrop');
+
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('main section').forEach(el => el.classList.add('hidden'));
+            document.getElementById('section-' + id).classList.remove('hidden');
+
+            // Close sidebar on mobile after navigation
+            if (window.innerWidth < 768) {
+                toggleSidebar();
+            }
+        }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // Dynamic criteria input
+        document.getElementById('btn-add-kriteria').addEventListener('click', () => {
+            const div = document.createElement('div');
+            div.className = 'flex gap-2';
+            div.innerHTML = `
+                <input type="text" placeholder="Nama Kriteria" class="flex-1 border border-gray-300 rounded-md py-1 px-3" required>
+                <input type="number" placeholder="Bobot %" class="w-24 border border-gray-300 rounded-md py-1 px-3">
+                <button type="button" class="text-red-500 px-2" onclick="this.parentElement.remove()">Hapus</button>
+            `;
+            document.getElementById('container-kriteria').appendChild(div);
+        });
+    </script>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>

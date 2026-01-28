@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistem Penilaian Lomba</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .bg-pattern {
+            background-color: #047857;
+            /* Emerald 700 */
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23064e3b' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+    <div
+        class="w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row animate__animated animate__fadeIn">
+
+        <!-- Left Side: Branding -->
+        <div
+            class="w-full md:w-1/2 p-6 md:p-10 bg-gradient-to-br from-emerald-800 to-emerald-600 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div
+                class="absolute top-0 left-0 w-32 h-32 bg-white opacity-10 rounded-full -translate-x-10 -translate-y-10">
+            </div>
+            <div
+                class="absolute bottom-0 right-0 w-48 h-48 bg-white opacity-10 rounded-full translate-x-10 translate-y-10">
+            </div>
+
+            <div class="relative z-10 animate__animated animate__fadeInUp animate__delay-1s">
+                <img src="logo.png" alt="Logo Sekolah"
+                    class="w-24 h-24 md:w-32 md:h-32 mx-auto mb-4 md:mb-6 drop-shadow-lg object-contain bg-white rounded-full p-2">
+                <h1 class="font-serif text-xl md:text-2xl lg:text-3xl font-bold mb-2">Pondok Pesantren<br>Al-Khuzain
+                    Lonsere</h1>
+                <div class="w-16 h-1 bg-yellow-400 mx-auto mb-3 md:mb-4 rounded-full"></div>
+                <p class="text-xs text-emerald-200 opacity-80 max-w-xs mx-auto">
+                    <i class="fas fa-map-marker-alt mr-1"></i> Tlamabah Karang Penang Sampang
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Side: Login Forms -->
+        <div class="w-full md:w-1/2 p-6 md:p-8 lg:p-12 bg-gray-50 flex flex-col justify-center">
+
+            <div class="text-center mb-6 md:mb-8">
+                <h2 class="text-xl md:text-2xl font-bold text-gray-800">Sistem Penilaian Lomba</h2>
+                <p class="text-gray-500 text-xs md:text-sm">Silakan login untuk melanjutkan</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex p-1 bg-gray-200 rounded-xl mb-6 md:mb-8">
+                <button id="tab-admin" onclick="switchLogin('admin')"
+                    class="flex-1 py-2 text-xs md:text-sm font-medium text-gray-700 rounded-lg focus:outline-none transition-all duration-300">Admin</button>
+                <button id="tab-juri" onclick="switchLogin('juri')"
+                    class="flex-1 py-2 text-xs md:text-sm font-medium text-gray-700 rounded-lg focus:outline-none transition-all duration-300">Juri</button>
+            </div>
+
+            <!-- Form Admin -->
+            <div id="form-login-admin" class="animate__animated animate__fadeIn">
+                <form id="auth-form-admin" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                                <i class="fas fa-user-shield"></i>
+                            </span>
+                            <input type="text" id="admin-username"
+                                class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors bg-white"
+                                placeholder="Masukkan username admin">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                                <i class="fas fa-lock"></i>
+                            </span>
+                            <input type="password" id="admin-password"
+                                class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors bg-white"
+                                placeholder="••••••••">
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-emerald-600 text-white py-3 md:py-3 rounded-lg font-semibold hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-200 transition-all transform hover:scale-[1.02] shadow-md text-sm md:text-base">
+                        Masuk sebagai Admin
+                    </button>
+                </form>
+            </div>
+
+            <!-- Form Juri -->
+            <div id="form-login-juri" class="hidden animate__animated animate__fadeIn">
+                <form id="auth-form-juri" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Token Juri</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="text" id="juri-token"
+                                class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors bg-white uppercase tracking-widest"
+                                placeholder="TOKEN-123">
+                        </div>
+                        <p class="text-xs text-gray-500 mt-2">Masukkan token yang diberikan oleh panitia.</p>
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-emerald-600 text-white py-3 md:py-3 rounded-lg font-semibold hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-200 transition-all transform hover:scale-[1.02] shadow-md text-sm md:text-base">
+                        Masuk sebagai Juri
+                    </button>
+                    <div id="juri-loading" class="hidden text-center text-emerald-600 text-sm mt-2">
+                        <i class="fas fa-circle-notch fa-spin mr-2"></i> Memeriksa token...
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script type="module" src="firebase.js"></script>
+    <script type="module" src="main.js"></script>
+
+    <script>
+        function switchLogin(role) {
+            const adminTab = document.getElementById('tab-admin');
+            const juriTab = document.getElementById('tab-juri');
+            const adminForm = document.getElementById('form-login-admin');
+            const juriForm = document.getElementById('form-login-juri');
+
+            if (role === 'admin') {
+                adminTab.classList.add('bg-white', 'shadow-sm', 'text-emerald-700');
+                adminTab.classList.remove('text-gray-700');
+                juriTab.classList.remove('bg-white', 'shadow-sm', 'text-emerald-700');
+                juriTab.classList.add('text-gray-700');
+
+                adminForm.classList.remove('hidden');
+                juriForm.classList.add('hidden');
+            } else {
+                juriTab.classList.add('bg-white', 'shadow-sm', 'text-emerald-700');
+                juriTab.classList.remove('text-gray-700');
+                adminTab.classList.remove('bg-white', 'shadow-sm', 'text-emerald-700');
+                adminTab.classList.add('text-gray-700');
+
+                juriForm.classList.remove('hidden');
+                adminForm.classList.add('hidden');
+            }
+        }
+
+        // Initialize Tab
+        switchLogin('admin');
+    </script>
+</body>
+
+</html>
